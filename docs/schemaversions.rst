@@ -74,6 +74,8 @@ Types and values
     * - ``type``
       - Draft 4
       - A list of types is shown as ``a / b``; the keywords of every listed structured type are rendered.
+        When ``type`` is omitted, both object and array keywords are rendered.
+        For example, a subschema in ``allOf`` can specify ``items`` on its own.
     * - ``enum``, ``default``
       - Draft 4
       - A row each.
@@ -192,7 +194,5 @@ Combining schemas
 Known limitations
 -----------------
 
-* Array keywords (``items``, ``prefixItems``, ``contains``, ``unevaluatedItems`` and so on) are only rendered for schemas with ``type: array``.
-  A schema without ``type`` is rendered as an object, so a subschema such as ``{"items": [...]}`` in an ``allOf`` needs ``"type": "array"``.
 * Anchors are shown, but ``$ref: "#name"`` does not link to them.
 * ``$vocabulary`` is ignored, so meta-schemas are only shown without their vocabularies.

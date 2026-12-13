@@ -256,16 +256,14 @@ class WideFormat(object):
             elif 'definitions' in schema:
                 definitions = self._definitions(schema, 'definitions')
 
-        if 'type' in schema:
-            # select processor for type; a list of types may need more than one
-            types = schema['type'] if isinstance(schema['type'], list) else [schema['type']]
-            if 'object' in types:
-                rows = self._objecttype(schema)
-            if 'array' in types:
-                rows.extend(self._arraytype(schema))
-        else:
+        # Without an explicit type, both object and array keywords can apply.
+        types = schema.get('type', ['object', 'array'])
+        if not isinstance(types, list):
+            types = [types]
+        if 'object' in types:
             rows = self._objecttype(schema)
-            self._check_description(schema, rows)
+        if 'array' in types:
+            rows.extend(self._arraytype(schema))
         rows.extend(self._simpletype(schema))
 
         for keyword in self.REFERENCES:

@@ -1,4 +1,4 @@
-"""Schemas that stress the dispatcher: boolean schemas in every place and ``type`` lists.
+"""Schemas that stress the dispatcher: boolean schemas, omitted types and ``type`` lists.
 
 A boolean schema (``true`` accepts everything, ``false`` accepts nothing) may stand wherever a
 schema is expected, and ``type`` may list several types, so that the keywords of each apply.
@@ -56,6 +56,41 @@ class TestBooleanSchemas:
         out = render(doc({'definitions': {'no': False}}))
         assert out.warnings == ''
         assert ['no', 'false'] in out.rows
+
+
+class TestOmittedType:
+    def test_items_in_all_of(self, render):
+        """A subschema can constrain the items without repeating the parent's type."""
+        out = render(doc({'type': 'array', 'allOf': [{'items': [{'type': 'string'}]}]}))
+        assert out.warnings == ''
+        assert out.rows == [
+            ['type', 'array'],
+            ['allOf', 'items'],
+            ['', 'type', 'string'],
+        ]
+
+    def test_object_and_array_keywords_together(self, render):
+        """Both sets of keywords apply, without adding a type row or repeating the description."""
+        out = render(doc({
+            'description': 'A collection',
+            'additionalProperties': False,
+            'prefixItems': [{'type': 'integer'}],
+            'unevaluatedItems': False,
+        }))
+        assert out.warnings == ''
+        assert out.rows == [
+            ['A collection'],
+            ['additionalProperties', 'false'],
+            ['prefixItems'],
+            ['', 'type', 'integer'],
+            ['unevaluatedItems', 'false'],
+        ]
+
+    def test_array_limit_alone(self, render):
+        """An array constraint need not be accompanied by ``items``."""
+        out = render(doc({'maxItems': 0}))
+        assert out.warnings == ''
+        assert out.rows == [['maxItems', '0']]
 
 
 class TestTypeLists:
